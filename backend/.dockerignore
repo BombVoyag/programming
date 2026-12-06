@@ -1,0 +1,7 @@
+node_modules
+dist
+.swc
+.env
+.oxlintrc.json
+.prettierignore
+.prettierrc

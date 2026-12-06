@@ -1,0 +1,14 @@
+
+dist
+node_modules
+.idea
+.gitignore
+.prettierignore
+.prettierrc
+eslint.config.mjs
+nest-cli.json
+package.json
+package-lock.json
+README.md
+tsconfig.build.json
+tsconfig.json

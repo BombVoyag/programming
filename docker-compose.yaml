@@ -1,0 +1,65 @@
+
+
+name: project
+
+services:
+
+  backend:
+    container_name: backend
+    hostname: backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: dev
+    develop:
+      watch:
+        - action: sync
+          path: /src
+          target: /app/src
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./backend/.env
+    networks:
+      - project_network
+    depends_on:
+      database:
+        condition: service_healthy
+
+  database:
+    container_name: database
+    hostname: database
+    image: postgres:19.0-alpine3.24
+    ports:
+      - "5432:5432"
+    env_file:
+      - .env
+    networks:
+      - project_network
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 3s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    volumes:
+      - "postgres_data:/var/lib/postgresql"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
+    environment:
+      API_PROXY_TARGET: http://backend:3000
+    networks:
+      - project_network
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+
+networks:
+  project_network:

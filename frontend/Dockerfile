@@ -1,0 +1,11 @@
+FROM node:24-alpine3.25
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN npm ci
+
+COPY . .
+
+EXPOSE 3001
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
